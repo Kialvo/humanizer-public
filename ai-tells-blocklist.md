@@ -27,7 +27,7 @@ High-precision sentence templates. A match is almost never legitimate copy — r
 | **"In today's [fast-paced / digital / modern / competitive] world / landscape / market…"** | Filler throat-clearing opener; carries zero information. | Delete it and open on the actual point. |
 | **"Empowering [audience] to [verb]"** | Corporate-mission-statement boilerplate. | Say who does what for whom. *"Empowering marketers to scale"* → *"We get marketers live links in 14 days."* |
 
-The lint's regexes are derived from this table — **keep the two in sync** (`sops/website-builder/scripts/check-ai-tells.mjs` HARD set ↔ this section).
+The lint's regexes are derived from this table — **keep the two in sync** (`lints/check-ai-tells.mjs` HARD set ↔ this section).
 
 ---
 
@@ -44,7 +44,7 @@ Ambiguous templates with legitimate uses. Flag and rewrite when they read as fil
 | **Rule of three** | Three genuinely distinct items. | Forced triads of near-synonyms or padding to sound comprehensive ("innovation, inspiration, and insights") → cut to what's real. |
 | **Copula avoidance** | When the verb carries real, specific meaning. | "serves as / stands as / functions as / boasts / features" standing in for *is* / *has* ("Gallery 825 serves as the space" → "Gallery 825 is the space"). |
 | **Elegant variation (synonym cycling)** | Genuinely different referents. | Rotating synonyms for one referent across nearby sentences ("the protagonist… the hero… the central figure") → name it once and reuse the name. |
-| **Em-dash pile-up** | A single em dash for one genuine aside or major-clause boundary — including the display-copy clause boundaries allowed by global Standing Rule #24 / `frontend-design`. | Multiple em dashes fragmenting one sentence for false punch → rewrite with commas, periods, or parentheses. The tell is the pile-up, never the dash itself. |
+| **Em-dash pile-up** | A single em dash for one genuine aside or major-clause boundary — including the display-copy clause boundaries allowed by global Standing Rule #24. | Multiple em dashes fragmenting one sentence for false punch → rewrite with commas, periods, or parentheses. The tell is the pile-up, never the dash itself. |
 | **Dramatic copula reframe — "X is not Y. It is Z."** | A genuine redefinition where the new term carries real new meaning AND is not delivered as a clipped two-beat punch. | The short staccato reframe (*"It's not a manual. It is the system."*) — the same antithesis family as the HARD *"You're not just X, you're Y"*, escaping it via *"is not… It is"*. The **cadence** is the tell, not the information. Rewrite as one flowing clause: *"Once an AI runs your business, the docs are the system it reads to act."* |
 | **Balanced-antithesis saturation** | One or two deliberate X-vs-Y contrasts across a whole piece. | **Multiple** symmetrical contrasts packed into a short text (*runs↔misreads, skim↔execute, human↔machine, a bad build↔code*) → engineered symmetry reads machine-made. Deliberately unbalance some; let a sentence end without its mirror clause. The single-contrast rows above catch one instance; this catches the *density*. |
 | **Triad density (rule of three, repeated)** | A single genuine triad of distinct items (the "Rule of three" row above). | **More than one** balanced triad — or any *"same X, same Y, same Z"* anaphora — in a short text. Each triad can be individually fine; the density across the piece is the tell. Break one into prose. |
@@ -57,7 +57,7 @@ Ambiguous templates with legitimate uses. Flag and rewrite when they read as fil
 
 ## SOFT — word-level tells (judgment + carve-outs)
 
-Block these regardless of brand — but **carve-outs matter**; never blanket-ban a word that has a legitimate specific use (banning "transform" outright would gut legitimate Optiworkflow / SEO copy).
+Block these regardless of brand — but **carve-outs matter**; never blanket-ban a word that has a legitimate specific use (banning "transform" outright would gut legitimate AI-automation / SEO copy).
 
 - **"delve" / "delving"** — no carve-out; always replace.
 - **"leverage" (as a verb)** — use "use". Noun ("operating leverage") is fine.
@@ -73,6 +73,8 @@ Block these regardless of brand — but **carve-outs matter**; never blanket-ban
 - **"the only thing / the one thing"** — clickbait framing; cut or be specific.
 - **"seamless / seamlessly"** — usually unearned; show the smoothness, don't assert it.
 - **"elevate" (as a verb, abstract)** — replace with the concrete lift.
+- **Virtue words about the writer** — *honest, genuinely, truly, simply, thoughtful, carefully, intentional, quietly, steady, dependable* used to describe ourselves or our work. A page that calls itself honest is the tell; show it with a fact or an admission instead. Carve-out: the word describing someone else, or quoted from a client.
+- **Hype adjectives standing in for a fact** — *robust, powerful, cutting-edge, world-class, best-in-class, state-of-the-art, next-generation, holistic, bespoke, effortless, unparalleled*. Each replaces a fact the reader wanted: "robust" for the failure case, "powerful" for the figure, "effortless" for the setup steps. Carve-out: literal trade use (*bespoke tailoring*, a *robust* statistical estimator).
 - **"actually" / "literally" (as filler intensifiers)** — cut. *"a doc too long to actually use"* → *"a doc too long to use"*. Carve-out: literal contrastive *actually* (*"it looked done, but the test actually still failed"*) and literal *literally* are fine.
 
 ---
@@ -121,11 +123,13 @@ SOFT — model judgment, NOT lint-enforced. A passage tells on itself when conne
 
 ## Orthographic register tells (casual / social prose)
 
-SOFT — applies to **casual & social registers** (LinkedIn, Telegram, chat, one-to-one email), NOT to formal docs where a house style may legitimately spell numbers or avoid contractions. Both are regex-able and are strong **HARD-lint candidates**, but kept SOFT for now to avoid desyncing `check:ai-tells` until the lint adds matching rules.
+SOFT — applies to **casual & social registers** (LinkedIn, Telegram, chat, one-to-one email), NOT to formal docs where a house style may legitimately spell numbers or avoid contractions. The number and contraction rules are regex-able and strong **HARD-lint candidates**; the symbol and percent rules below are also mechanizable but carry proper-noun and idiom carve-outs that suit a **per-brand advisory** voice-lint rule better than a HARD build block. All are kept SOFT here to avoid desyncing `check:ai-tells` until any matching lint rule is added.
 
 - **Number formatting** — in casual/social prose write numerals (*3 languages*, *5 mistakes*), don't spell out small numbers (*three*, *five*). The loudest form is **inconsistency**: digits everywhere (*895, 800, 0*) then one spelled-out *three* — a style-guide-following-machine tell. Carve-out: idioms (*"one of the best"*, *"a thousand reasons"*) and a sentence-initial number a person would still spell.
 - **Contraction register** — in casual/social prose default to contractions (*it's, isn't, they're, you've*). Uncontracted *it is / is not / are not / they are* reads formal and machine-made in that register. Carve-out: a single deliberately-uncontracted form for one emphasis beat (*"You do not get a second first impression."*).
-- **Capitalization after a comma** — never capitalize a word mid-sentence after a comma; only proper nouns, *"I"*, and acronyms take a capital there. *"…your own report, Get in touch."* → *"…your own report, get in touch."* **Register-agnostic**, unlike the two rules above: this is plain orthographic correctness (a capital after a comma is wrong in formal copy too), so it applies across all registers, not only casual/social. Carve-out: a comma directly followed by a proper noun / *"I"* / an acronym / the opening of a quoted sentence. (Reference enforcement: a per-brand profile can mechanize it — e.g. `fabrizio-scoglio-voice-lint.json` via `check-ai-tells --file --profile`.)
+- **Symbol shorthand (`+` vs "plus")** — in casual/social prose, when *pairing two items additively* (a punchy two-item pairing, not a general conjunction), the symbol `+` reads more native than the spelled-out *plus* (*"the live state of the work + the rules"*, *"strategy + execution"* — not *"…the work plus the rules"*). Spelling it out reads formal/machine in that register. The tell is specifically *X plus Y* joining two nouns/phrases as an additive pair — do NOT convert every *plus* / *and* in flowing prose. Carve-outs: *Plus,* as a sentence-opening conjunctive adverb (= *Also,* — *"Plus, it ships today."*); *plus* as a noun (*"that's a plus"*, *"a huge plus"*); product/subscription tiers as proper nouns (*ChatGPT Plus*, *Disney Plus*); fixed compounds (*plus-one*, *plus-size*, *A-plus*); the math idiom *plus or minus*; and spoken-math contexts where you'd actually say "plus".
+- **Percent sign (`%` vs "percent")** — with an adjacent numeral in casual/social prose, use `%` (*"grew 30%"*), not the spelled-out *percent* (*"grew 30 percent"*), which reads formal/machine there. Extends the number-formatting rule above to its unit. Targets the word *percent* only — leaves *percentage* and *percentage points* alone (`%` does not substitute for those). Carve-out: no adjacent numeral / idiomatic use (*"a hundred percent sure"*, *"give it a hundred percent"*).
+- **Capitalization after a comma** — never capitalize a word mid-sentence after a comma; only proper nouns, *"I"*, and acronyms take a capital there. *"…your own report, Get in touch."* → *"…your own report, get in touch."* **Register-agnostic**, unlike the register-dependent rules above: this is plain orthographic correctness (a capital after a comma is wrong in formal copy too), so it applies across all registers, not only casual/social. Carve-out: a comma directly followed by a proper noun / *"I"* / an acronym / the opening of a quoted sentence. (Reference enforcement: a per-brand profile can mechanize it — e.g. `fabrizio-scoglio-voice-lint.json` via `check-ai-tells --file --profile`.)
 
 ---
 
@@ -141,12 +145,54 @@ Most "AI-sounding" copy is really *abstraction-sounding* copy. Specificity is th
 
 ---
 
+## Page-level and second-generation tells (web copy)
+
+SOFT — model judgment, NOT lint-enforced. From taste-skill's copy-tells list ([github.com/Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT, dated November 2026), filtered against the rows above. These look like good copy, which is why they survive review; most read across a whole page rather than inside one sentence. **Cap** means fine once per page, a tell when repeated.
+
+| Pattern | What to do instead |
+|---|---|
+| **The strip of figures** — three or four round, unsourced numbers over one-word labels (*3x faster*, *10,000+ teams*, *98% satisfied*) | Put each number in the sentence it proves, with its unit and its source. A strip is fine only when every figure is a fact from the page profile's Proof, with its unit (a price, opening hours). |
+| **Invented decorative specifics** — *"Batch No. 047"*, *"6:12 a.m., from the window of Room 9"*, *"38% fewer re-runs"* added because detail persuades | The over-correction of § Specificity over abstraction: specifics come from the source or the line stays plain. |
+| **Two-fragment headings "X. Y."** (cap 1) — *"Twelve rooms. Three ways to stay."* — and **number-pair headings** (cap 1) — *"Four projects, four very different problems."* | Say what the section holds: a name with a claim under it, a verb and the thing, or a plain sentence. |
+| **Process talk** — *"This section shows"*, *"Below, you'll find"*, *"Here are 3 reasons"*, *"We've added"* | The page never talks about itself or about how it was built. Cut and start on the content. |
+| **The reveal** — the question answered at once (*"The result? Three hours back."*) and the colon reveal (*"One thing changed: everything."*) | State the result as a sentence. Carve-out: a colon that introduces a list, a definition or an explanation; the tell is the one-word or one-phrase payoff after it. |
+| **The -ing rider** — a participle clause tacked onto a fact for false polish (*"…, ensuring a smooth start"*, *"…, making it easy to…"*) | Cut it, or make the consequence its own clause with a real subject. |
+| **The origin template** — *"In [year], [two first names] found [an old place] and kept [one original detail]."* | The brand's real story from its business profile; with none, no story section. |
+| **Polished testimonials** — always three, each a small story with a number and a punchline | Only real quotes, found never written: the client's own approved words, trimmed but never reworded (`copywriter-landing-pages` § Social Proof / Testimonials); none if there are none. |
+| **The default cast** — placeholder people and companies every model reaches for (*Priya, Marcus, Dana, Sarah J., Acme, Northwind, Halcyon, Lumen, Apex*) in mocks, examples and UI screenshots | Names from the brief, or names that fit the client's market and country. |
+| **The house voice** — warm, wry, modest and a little literary for every client; a dry one-line closer on most paragraphs | The register comes from the brand's business profile (tone, words to use and avoid), chosen per brand. A humour budget goes into microcopy, not every section. |
+| **The brand name's metaphor run into the ground** — a brand called Kiln that "fires" every section | Use the metaphor once, or never. |
+| **Repeated promises** — the same response time (*"within two working days"*) or *"Since [year]"* stated in several sections, worded differently each time | One fact, one wording, stated where it matters. |
+| **Footer sign-off** — *"Made in Rotterdam, fired at 1,260 degrees."* | The footer carries the legal and contact row, nothing written to charm. Carve-out: the brand's own tagline from its business profile. |
+| **Unwritten microcopy** — a hand-tuned hero over a stock form error and a stock thank-you | Write the errors, empty states and confirmations in the same register as the hero. |
+| **The stale year** — a copyright line older than the current year | Generate the year, or update it. |
+
+### Over-correction — what the rules themselves breed
+
+Every ban breeds a substitute habit, so check for the substitute as hard as for the original:
+
+| Rule applied | Habit it breeds | Counter |
+|---|---|---|
+| No em dashes | Comma splices, or full stops everywhere | A subordinator or parentheses; a comma only before a phrase, never between two full clauses (that is the splice); never a run of full stops (§ Syntactic variety) |
+| No "not X but Y" | *"rather than"*, *"instead of"*, *"without the"* doing the same job | Count them together; state the positive fact alone |
+| No hype words | A calm vocabulary used the same way: *quietly, steady, honest, practical* | A fact in place of any adjective |
+| Avoid threes | Everything in pairs | List as many items as there are |
+| Be specific | Invented numbers and anecdotes | The source's facts, or a plainer line |
+| Short, punchy sentences | A drumbeat of fragments | Let one sentence a section run long |
+| End strong | A moral or a quip on every paragraph | End on information |
+| Vary section length | One huge and one tiny section on every page | Length follows the material |
+
+**Not tells — leave them alone:** perfect grammar, plain *is* and *has*, a transition word on its own, a list of three when there are three things, a refrain repeated on purpose, copy the client wrote themselves, and selling on a sales page (persuasion is the genre; the test is whether it stands on facts).
+
+---
+
 ## How to apply (WRITE and REVIEW)
 
 1. Scan the copy for every **HARD** pattern → any hit is a blocking rewrite.
 2. Scan for **SOFT** constructions and word-level tells → rewrite unless a documented carve-out applies. A carve-out counts only when you state its bright-line result; do not conclude "carve-out applies" without showing the test, because the pull to wave a tell through is strongest in copy you wrote yourself (Standing Rule #28 — a self-surfaced finding resolves to fix-or-flag, never "intentional").
 3. Run the **specificity** pass → replace abstraction with sourced specifics.
 4. Run the **structural formatting** pass → check line-break-vs-paragraph-break (don't blank-line every sentence; group running prose into paragraphs), respecting the running-prose-only scope.
-5. Run the **repetition, cadence, syntactic-variety & register** pass → check lexical echo and cadence uniformity, then sentence-combining and sentence-length variety (don't chop joined clauses into separate short sentences) across the whole piece, plus (casual/social register only) number formatting and contractions.
-6. Apply the brand's own forbidden list on top (brand wins on overlap).
-7. For repo-stored copy, `check:ai-tells` enforces the HARD set mechanically at build time — but it is a backstop, not a substitute for steps 1–6.
+5. Run the **repetition, cadence, syntactic-variety & register** pass → check lexical echo and cadence uniformity, then sentence-combining and sentence-length variety (don't chop joined clauses into separate short sentences) across the whole piece, plus (casual/social register only) the orthographic register tells — number formatting, contractions, symbol shorthand (`+`/plus, `%`/percent).
+6. For web copy, run the **page-level** pass (§ Page-level and second-generation tells) across the whole page, then check the over-correction table: a fix that swapped one tell for its substitute has not fixed it.
+7. Apply the brand's own forbidden list on top (brand wins on overlap).
+8. For repo-stored copy, `check:ai-tells` enforces the HARD set mechanically at build time — but it is a backstop, not a substitute for steps 1–7.
